@@ -7,7 +7,7 @@ using namespace std;
 
 bool Menu::studentExists(const string &id)
 {
-  for (auto &s : students)
+  for (Student &s : students)
   {
     if (s.getId() == id)
       return true;
@@ -17,7 +17,7 @@ bool Menu::studentExists(const string &id)
 
 bool Menu::courseExists(const string &num)
 {
-  for (auto &c : courses)
+  for (Course &c : courses)
   {
     if (c.getNumber() == num)
       return true;
@@ -25,19 +25,9 @@ bool Menu::courseExists(const string &num)
   return false;
 }
 
-int Menu::findGradeIndex(const string &sid, const string &cnum)
-{
-  for (int i = 0; i < grades.size(); i++)
-  {
-    if (grades[i].getStudentId() == sid && grades[i].getCourseNumber() == cnum)
-      return i;
-  }
-  return -1;
-}
-
 int Menu::findStudentIndex(const string &id)
 {
-  for (int i = 0; i < students.size(); i++)
+  for (size_t i = 0; i < students.size(); i++)
   {
     if (students[i].getId() == id)
       return i;
@@ -47,9 +37,19 @@ int Menu::findStudentIndex(const string &id)
 
 int Menu::findCourseIndex(const string &num)
 {
-  for (int i = 0; i < courses.size(); i++)
+  for (size_t i = 0; i < courses.size(); i++)
   {
     if (courses[i].getNumber() == num)
+      return i;
+  }
+  return -1;
+}
+
+int Menu::findGradeIndex(const string &sid, const string &cnum)
+{
+  for (size_t i = 0; i < grades.size(); i++)
+  {
+    if (grades[i].getStudentId() == sid && grades[i].getCourseNumber() == cnum)
       return i;
   }
   return -1;
@@ -64,9 +64,9 @@ void Menu::loadData()
   if (fin)
   {
     getline(fin, header);
-    string fn, ln, id, ph;
-    while (fin >> fn >> ln >> id >> ph)
-      students.emplace_back(fn, ln, id, ph);
+    string fn, ln, sid, ph;
+    while (fin >> fn >> ln >> sid >> ph)
+      students.push_back(Student(fn, ln, sid, ph));
     fin.close();
   }
 
@@ -76,7 +76,7 @@ void Menu::loadData()
     getline(fin, header);
     string num, name;
     while (fin >> num >> name)
-      courses.emplace_back(num, name);
+      courses.push_back(Course(num, name));
     fin.close();
   }
 
@@ -87,7 +87,7 @@ void Menu::loadData()
     string sid, cnum;
     char g;
     while (fin >> sid >> cnum >> g)
-      grades.emplace_back(sid, cnum, g);
+      grades.push_back(Grade(sid, cnum, g));
     fin.close();
   }
 }
@@ -107,8 +107,7 @@ void Menu::saveData()
   ofstream fout;
 
   fout.open("student.dat");
-  fout << left << setw(12) << "FirstName" << setw(12) << "LastName"
-       << setw(12) << "Id" << setw(12) << "Phone" << "\n";
+  fout << left << setw(12) << "FirstName" << setw(12) << "LastName" << setw(12) << "Id" << setw(12) << "Phone" << "\n";
   for (auto &s : students)
     s.save(fout);
   fout.close();
@@ -128,8 +127,7 @@ void Menu::saveData()
 
 void Menu::listStudents()
 {
-  cout << left << setw(12) << "First Name" << setw(12) << "Last Name"
-       << setw(12) << "Id" << setw(12) << "Phone" << endl;
+  cout << left << setw(12) << "First Name" << setw(12) << "Last Name" << setw(12) << "Id" << setw(12) << "Phone" << endl;
   for (auto &s : students)
     s.print();
 }
