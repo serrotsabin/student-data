@@ -16,5 +16,6 @@ class Student {
     string getPhone() const;
 
     void print() const;
+    void save(ofstream &fout) const;
 };
 #endif

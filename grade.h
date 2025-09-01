@@ -15,5 +15,6 @@ class Grade {
     char getGrade() const;
 
     void setGrade(char g);
+    void save(ofstream &fout) const;
 };
 #endif

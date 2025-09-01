@@ -1,5 +1,6 @@
 #include "student.h"
 #include <iostream>
+#include <fstream>
 #include <iomanip>
 
 using namespace std;
@@ -14,4 +15,9 @@ string Student::getPhone() const { return phone; };
 void Student::print() const
 {
   cout << left << setw(12) << fname << setw(12) << lname << setw(12) << id << setw(12) << phone << endl;
+};
+
+void Student::save(ofstream &fout) const
+{
+  fout << left << setw(12) << fname << setw(12) << lname << setw(12) << id << setw(12) << phone << "\n";
 }

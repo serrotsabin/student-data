@@ -1,5 +1,6 @@
 #include "course.h"
 #include <iostream>
+#include <fstream>
 #include <iomanip>
 
 using namespace std;
@@ -12,4 +13,9 @@ string Course::getNumber() const { return number; };
 void Course::print() const
 {
   cout << left << setw(24) << number << setw(24) << name << endl;
+}
+
+void Course::save(ofstream &fout) const
+{
+  fout << left << setw(24) << number << setw(24) << name << "\n";
 }

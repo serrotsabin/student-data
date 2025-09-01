@@ -14,5 +14,6 @@ class Course {
     string getName() const;
     
     void print() const;
+    void save(ofstream &fout) const;
 };
 #endif
