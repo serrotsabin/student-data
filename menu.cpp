@@ -4,7 +4,6 @@
 #include <iomanip>
 using namespace std;
 
-
 bool Menu::studentExists(const string &id)
 {
   for (Student &s : students)
@@ -141,12 +140,74 @@ void Menu::listCourses()
 
 void Menu::studentReport()
 {
-  cout << "Todo" << endl;
+  {
+    string sid;
+    cout << "Enter student id (* for all) to view report: ";
+    cin >> sid;
+
+    if (sid != "*")
+    {
+      int sIdx = findStudentIndex(sid);
+      if (sIdx == -1)
+      {
+        cout << "Student with id " << sid << " does not exist" << endl;
+        return;
+        // Early exit if student does not exist
+      }
+    }
+
+    cout << left << setw(24) << "First Name" << setw(24) << "Last Name" << setw(24) << "Student Id" << setw(24) << "Course Name" << setw(24)
+         << "Course Number" << setw(24) << "Grade" << endl;
+
+    for (Grade &g : grades)
+    {
+      if (sid == "*" || g.getStudentId() == sid)
+      {
+        int sIdx = findStudentIndex(g.getStudentId());
+        int cIdx = findCourseIndex(g.getCourseNumber());
+        if (sIdx != -1 && cIdx != -1)
+        {
+          cout << left << setw(24) << students[sIdx].getFname() << setw(24) << students[sIdx].getLname() << setw(24) << students[sIdx].getId()
+               << setw(24) << courses[cIdx].getName() << setw(24) << courses[cIdx].getNumber() << setw(24) << g.getGrade() << endl;
+        }
+      }
+    }
+  }
 }
 
 void Menu::courseReport()
 {
-  cout << "Todo" << endl;
+  string cnum;
+  cout << "Enter course number (* for all) to view report: ";
+  cin >> cnum;
+
+  if (cnum != "*")
+  {
+    int sIdx = findCourseIndex(cnum);
+    if (sIdx == -1)
+    {
+      cout << "Course with number " << cnum << " does not exist" << endl;
+      return;
+      // Early exit if course does not exist
+    }
+  }
+
+  cout << left << setw(24) << "Course Number" << setw(24) << "Course Name" << setw(24) << "Id" << setw(24) << "First Name" << setw(24) << "Last Name"
+       << setw(24) << "Grade" << endl;
+
+  for (Grade &g : grades)
+  {
+    if (cnum == "*" || g.getCourseNumber() == cnum)
+    {
+      int sIdx = findStudentIndex(g.getStudentId());
+      int cIdx = findCourseIndex(g.getCourseNumber());
+      if (sIdx != -1 && cIdx != -1)
+      {
+        cout << left << setw(24) << courses[cIdx].getNumber() << setw(24) << courses[cIdx].getName() << setw(24) << students[sIdx].getId()
+             << setw(24) << students[sIdx].getFname() << setw(24) << students[sIdx].getLname() << setw(24) << g.getGrade() << endl;
+      }
+    }
+  }
 }
 
 // ---- Menu Loop ----
