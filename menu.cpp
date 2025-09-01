@@ -98,7 +98,21 @@ void Menu::addOrModifyGrade()
 
 void Menu::removeGrade()
 {
-  cout << "Todo" << endl;
+  string sid, cnum;
+  cout << "Enter Student Id: ";
+  cin >> sid;
+  cout << "Enter Course Number: ";
+  cin >> cnum;
+
+  int idx = findGradeIndex(sid, cnum);
+  if (idx == -1)
+  {
+    cout << "Grade not found.\n";
+    return;
+  }
+
+  grades.erase(grades.begin() + idx);
+  cout << "Grade removed.\n";
 }
 
 void Menu::saveData()
@@ -210,13 +224,12 @@ void Menu::courseReport()
   }
 }
 
-// ---- Menu Loop ----
 void Menu::run()
 {
-  int choice;
+  int menuChoice;
   do
   {
-    cout << "\nMenu:\n"
+    cout << "\nMenu Options:\n"
          << "1. Add/Modify Grade\n"
          << "2. Remove Grade\n"
          << "3. Student Grade Report\n"
@@ -224,10 +237,10 @@ void Menu::run()
          << "5. List Students\n"
          << "6. Display Courses\n"
          << "7. Exit\n"
-         << "Enter choice: ";
-    cin >> choice;
+         << "Enter menu choice: ";
+    cin >> menuChoice;
 
-    switch (choice)
+    switch (menuChoice)
     {
     case 1:
       addOrModifyGrade();
@@ -252,7 +265,7 @@ void Menu::run()
       cout << "Data saved. Exiting...\n";
       break;
     default:
-      cout << "Invalid choice.\n";
+      cout << "Invalid menu choice.\n";
     }
-  } while (choice != 7);
+  } while (menuChoice != 7);
 }
