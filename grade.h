@@ -3,7 +3,6 @@
 #include <string>
 
 using namespace std;
-
 class Grade {
   private:
     string studentId, courseNumber;
@@ -14,5 +13,7 @@ class Grade {
     string getStudentId() const;
     string getCourseNumber() const;
     char getGrade() const;
+
+    void setGrade(char g);
 };
 #endif

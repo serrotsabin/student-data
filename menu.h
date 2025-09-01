@@ -13,8 +13,23 @@ class Menu {
     vector<Course> courses;
     vector<Grade> grades;
 
+    bool studentExists(const string &id);
+    bool courseExists(const string &num);
+    int findGradeIndex(const string &sid, const string &cnum);
+    int findStudentIndex(const string &id);
+    int findCourseIndex(const string &num);
+
   public:
     void loadData();
+    void saveData();
+
+    void addOrModifyGrade();
+    void removeGrade();
+    void listStudents();
+    void listCourses();
+    void studentReport();
+    void courseReport();
+
     void run();
 };
 #include "menu.cpp"

@@ -1,16 +1,182 @@
 #include "menu.h"
 #include <iostream>
-
+#include <fstream>
+#include <iomanip>
 using namespace std;
 
-void Menu::loadData(){
-  Student testStudent("sabin","ghimire","101","9999999999");
-  Course testCourse("C101","Test Course");
-  Grade testGrade(testStudent.getId(),testCourse.getNumber(),'A');
-  cout << "Load Data\n";
-  cout<<testGrade.getStudentId()<<" "<<testGrade.getCourseNumber()<<" "<<testGrade.getGrade()<<" "<<endl;
-};
+// ---- Private helpers ----
+bool Menu::studentExists(const string &id)
+{
+    for (auto &s : students)
+    {
+        if (s.getId() == id)
+            return true;
+    }
+    return false;
+}
 
-void Menu::run(){
-  cout <<"Run\n";
-};
+bool Menu::courseExists(const string &num)
+{
+    for (auto &c : courses)
+    {
+        if (c.getNumber() == num)
+            return true;
+    }
+    return false;
+}
+
+int Menu::findGradeIndex(const string &sid, const string &cnum)
+{
+    for (int i = 0; i < grades.size(); i++)
+    {
+        if (grades[i].getStudentId() == sid && grades[i].getCourseNumber() == cnum)
+            return i;
+    }
+    return -1;
+}
+
+int Menu::findStudentIndex(const string &id)
+{
+    for (int i = 0; i < students.size(); i++)
+    {
+        if (students[i].getId() == id)
+            return i;
+    }
+    return -1;
+}
+
+int Menu::findCourseIndex(const string &num)
+{
+    for (int i = 0; i < courses.size(); i++)
+    {
+        if (courses[i].getNumber() == num)
+            return i;
+    }
+    return -1;
+}
+
+// ---- File I/O ----
+void Menu::loadData()
+{
+    ifstream fin;
+    string header;
+
+    fin.open("student.dat");
+    if (fin)
+    {
+        getline(fin, header);
+        string fn, ln, id, ph;
+        while (fin >> fn >> ln >> id >> ph)
+            students.emplace_back(fn, ln, id, ph);
+        fin.close();
+    }
+
+    fin.open("course.dat");
+    if (fin)
+    {
+        getline(fin, header);
+        string num, name;
+        while (fin >> num >> name)
+            courses.emplace_back(num, name);
+        fin.close();
+    }
+
+    fin.open("grade.dat");
+    if (fin)
+    {
+        getline(fin, header);
+        string sid, cnum;
+        char g;
+        while (fin >> sid >> cnum >> g)
+            grades.emplace_back(sid, cnum, g);
+        fin.close();
+    }
+}
+
+// ---- Menu Operations ----
+void Menu::addOrModifyGrade()
+{
+    cout << "Todo" << endl;
+}
+
+void Menu::removeGrade()
+{
+    cout << "Todo" << endl;
+}
+
+void Menu::saveData()
+{
+    cout << "Todo" << endl;
+}
+
+void Menu::listStudents()
+{
+    cout << left << setw(12) << "First Name" << setw(12) << "Last Name"
+         << setw(12) << "Id" << setw(12) << "Phone" << endl;
+    for (auto &s : students)
+        s.print();
+}
+
+void Menu::listCourses()
+{
+    cout << left << setw(24) << "Course Number" << setw(24) << "Course Name" << endl;
+    for (auto &c : courses)
+        c.print();
+}
+
+void Menu::studentReport()
+{
+    cout << "Todo" << endl;
+}
+
+void Menu::courseReport()
+{
+    cout << "Todo" << endl;
+}
+
+// ---- Menu Loop ----
+void Menu::run()
+{
+    int choice;
+    do
+    {
+        cout << "\nMenu:\n"
+             << "1. Add/Modify Grade\n"
+             << "2. Remove Grade\n"
+             << "3. Student Grade Report\n"
+             << "4. Course Grade Report\n"
+             << "5. List Students\n"
+             << "6. Display Courses\n"
+             << "7. Exit\n"
+             << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice)
+        {
+        case 1:
+            addOrModifyGrade();
+            break;
+        case 2:
+            removeGrade();
+            break;
+        case 3:
+            studentReport();
+            break;
+        case 4:
+            courseReport();
+            break;
+        case 5:
+            listStudents();
+            break;
+        case 6:
+            listCourses();
+            break;
+        case 7:
+            saveData();
+            cout << "Data saved. Exiting...\n";
+            break;
+        default:
+            cout << "Invalid choice.\n";
+        }
+    } while (choice != 7);
+}

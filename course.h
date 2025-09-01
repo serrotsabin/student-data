@@ -12,5 +12,7 @@ class Course {
     Course(string num="",string nm="");
     string getNumber() const;
     string getName() const;
+    
+    void print() const;
 };
 #endif

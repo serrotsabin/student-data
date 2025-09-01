@@ -14,5 +14,7 @@ class Student {
     string getFname() const;
     string getLname() const;
     string getPhone() const;
+
+    void print() const;
 };
 #endif
