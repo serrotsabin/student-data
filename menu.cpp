@@ -4,6 +4,11 @@
 #include <iomanip>
 using namespace std;
 
+bool Menu::isValidGrade(const char &g)
+{
+  return g == 'A' || g == 'B' || g == 'C' || g == 'D' || g == 'F' || g == 'I';
+}
+
 bool Menu::studentExists(const string &id)
 {
   for (Student &s : students)
@@ -93,7 +98,44 @@ void Menu::loadData()
 
 void Menu::addOrModifyGrade()
 {
-  cout << "Todo" << endl;
+  string sid, cnum;
+  char g;
+  cout << "Enter student Id: ";
+  cin >> sid;
+  cout << "Enter course number: ";
+  cin >> cnum;
+
+  if (!studentExists(sid))
+  {
+    cout << "Student not found.\n";
+    return;
+  }
+  if (!courseExists(cnum))
+  {
+    cout << "Course not found.\n";
+    return;
+  };
+
+  cout << "Enter grade (A,B,C,D,F,I or Q to quit): ";
+  cin >> g;
+  if (g == 'Q')
+    return;
+  if (!isValidGrade(g))
+  {
+    cout << "Invalid grade.\n";
+    return;
+  }
+  int idx = findGradeIndex(sid, cnum);
+  if (idx != -1)
+  {
+    grades[idx].setGrade(g);
+    cout << "Grade updated.\n";
+  }
+  else
+  {
+    grades.push_back(Grade(sid, cnum, g));
+    cout << "Grade added.\n";
+  }
 }
 
 void Menu::removeGrade()
@@ -115,26 +157,41 @@ void Menu::removeGrade()
   cout << "Grade removed.\n";
 }
 
-void Menu::saveData()
+void Menu::saveOutput()
 {
   ofstream fout;
 
-  fout.open("student.dat");
+  fout.open("student.out");
   fout << left << setw(12) << "FirstName" << setw(12) << "LastName" << setw(12) << "Id" << setw(12) << "Phone" << "\n";
-  for (auto &s : students)
+  for (Student &s : students)
     s.save(fout);
   fout.close();
 
-  fout.open("course.dat");
-  fout << left << setw(24) << "CourseNumber" << setw(24) << "CourseName" << "\n";
-  for (auto &c : courses)
+  fout.open("course.out");
+  fout << left << setw(20) << "CourseNumber" << setw(20) << "CourseName" << "\n";
+  for (Course &c : courses)
     c.save(fout);
   fout.close();
 
-  fout.open("grade.dat");
-  fout << left << setw(24) << "StudentId" << setw(24) << "CourseNumber" << setw(24) << "Grade" << "\n";
-  for (auto &g : grades)
-    g.save(fout);
+  fout.open("grade.out");
+  fout << left << setw(20) << "Firstname"
+       << setw(20) << "Lastname"
+       << setw(20) << "ID"
+       << setw(20) << "CourseName"
+       << setw(20) << "Course#"
+       << setw(20) << "Grade" << endl;
+
+  for (Grade &g : grades)
+  {
+    int sIdx = findStudentIndex(g.getStudentId());
+    int cIdx = findCourseIndex(g.getCourseNumber());
+    if (sIdx != -1 && cIdx != -1)
+    {
+      fout << setw(20) << students[sIdx].getFname() << setw(20) << students[sIdx].getLname() 
+      << setw(20) << students[sIdx].getId() << setw(20) << courses[cIdx].getName() 
+      << setw(20) << courses[cIdx].getNumber() << setw(20) << g.getGrade() << endl;
+    }
+  }
   fout.close();
 }
 
@@ -147,7 +204,7 @@ void Menu::listStudents()
 
 void Menu::listCourses()
 {
-  cout << left << setw(24) << "Course Number" << setw(24) << "Course Name" << endl;
+  cout << left << setw(20) << "Course Number" << setw(20) << "Course Name" << endl;
   for (auto &c : courses)
     c.print();
 }
@@ -158,7 +215,6 @@ void Menu::studentReport()
     string sid;
     cout << "Enter student id (* for all) to view report: ";
     cin >> sid;
-
     if (sid != "*")
     {
       int sIdx = findStudentIndex(sid);
@@ -170,8 +226,8 @@ void Menu::studentReport()
       }
     }
 
-    cout << left << setw(24) << "First Name" << setw(24) << "Last Name" << setw(24) << "Student Id" << setw(24) << "Course Name" << setw(24)
-         << "Course Number" << setw(24) << "Grade" << endl;
+    cout << left << setw(20) << "First Name" << setw(20) << "Last Name" << setw(20) << "Student Id" << setw(20) << "Course Name" << setw(20)
+         << "Course Number" << setw(20) << "Grade" << endl;
 
     for (Grade &g : grades)
     {
@@ -181,8 +237,8 @@ void Menu::studentReport()
         int cIdx = findCourseIndex(g.getCourseNumber());
         if (sIdx != -1 && cIdx != -1)
         {
-          cout << left << setw(24) << students[sIdx].getFname() << setw(24) << students[sIdx].getLname() << setw(24) << students[sIdx].getId()
-               << setw(24) << courses[cIdx].getName() << setw(24) << courses[cIdx].getNumber() << setw(24) << g.getGrade() << endl;
+          cout << left << setw(20) << students[sIdx].getFname() << setw(20) << students[sIdx].getLname() << setw(20) << students[sIdx].getId()
+               << setw(20) << courses[cIdx].getName() << setw(20) << courses[cIdx].getNumber() << setw(20) << g.getGrade() << endl;
         }
       }
     }
@@ -206,8 +262,8 @@ void Menu::courseReport()
     }
   }
 
-  cout << left << setw(24) << "Course Number" << setw(24) << "Course Name" << setw(24) << "Id" << setw(24) << "First Name" << setw(24) << "Last Name"
-       << setw(24) << "Grade" << endl;
+  cout << left << setw(20) << "Course Number" << setw(20) << "Course Name" << setw(20) << "Id" << setw(20) << "First Name" << setw(20) << "Last Name"
+       << setw(20) << "Grade" << endl;
 
   for (Grade &g : grades)
   {
@@ -217,8 +273,8 @@ void Menu::courseReport()
       int cIdx = findCourseIndex(g.getCourseNumber());
       if (sIdx != -1 && cIdx != -1)
       {
-        cout << left << setw(24) << courses[cIdx].getNumber() << setw(24) << courses[cIdx].getName() << setw(24) << students[sIdx].getId()
-             << setw(24) << students[sIdx].getFname() << setw(24) << students[sIdx].getLname() << setw(24) << g.getGrade() << endl;
+        cout << left << setw(20) << courses[cIdx].getNumber() << setw(20) << courses[cIdx].getName() << setw(20) << students[sIdx].getId()
+             << setw(20) << students[sIdx].getFname() << setw(20) << students[sIdx].getLname() << setw(20) << g.getGrade() << endl;
       }
     }
   }
@@ -261,8 +317,8 @@ void Menu::run()
       listCourses();
       break;
     case 7:
-      saveData();
-      cout << "Data saved. Exiting...\n";
+      saveOutput();
+      cout << "Output saved. Exiting...\n";
       break;
     default:
       cout << "Invalid menu choice.\n";

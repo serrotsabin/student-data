@@ -13,6 +13,7 @@ class Menu {
     vector<Course> courses;
     vector<Grade> grades;
 
+    bool isValidGrade(const char &grade);
     bool studentExists(const string &id);
     bool courseExists(const string &num);
     int findGradeIndex(const string &sid, const string &cnum);
@@ -21,7 +22,7 @@ class Menu {
 
   public:
     void loadData();
-    void saveData();
+    void saveOutput();
 
     void addOrModifyGrade();
     void removeGrade();
