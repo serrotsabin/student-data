@@ -1,3 +1,8 @@
+/**
+ Implementation file for the class Menu
+  @file menu.cpp
+  @brief Handles logic for managing students, courses, grades, and reports.
+**/
 #include "menu.h"
 #include <iostream>
 #include <fstream>
@@ -6,11 +11,13 @@ using namespace std;
 
 bool Menu::isValidGrade(const char &g)
 {
+  // Only allow letter grades A, B, C, D, F, I
   return g == 'A' || g == 'B' || g == 'C' || g == 'D' || g == 'F' || g == 'I';
 }
 
 bool Menu::studentExists(const string &id)
 {
+  // Check if any student has the given ID
   for (Student &s : students)
   {
     if (s.getId() == id)
@@ -21,6 +28,7 @@ bool Menu::studentExists(const string &id)
 
 bool Menu::courseExists(const string &num)
 {
+  // Check if any course matches the given number
   for (Course &c : courses)
   {
     if (c.getNumber() == num)
@@ -31,6 +39,8 @@ bool Menu::courseExists(const string &num)
 
 int Menu::findStudentIndex(const string &id)
 {
+  // Return the index of the student with this ID, or -1 if not found
+  // size_t = unsigned int type used for sizes/indices (matches vector.size())
   for (size_t i = 0; i < students.size(); i++)
   {
     if (students[i].getId() == id)
@@ -41,6 +51,7 @@ int Menu::findStudentIndex(const string &id)
 
 int Menu::findCourseIndex(const string &num)
 {
+  // Return the index of the course with this number, or -1 if not found
   for (size_t i = 0; i < courses.size(); i++)
   {
     if (courses[i].getNumber() == num)
@@ -51,6 +62,7 @@ int Menu::findCourseIndex(const string &num)
 
 int Menu::findGradeIndex(const string &sid, const string &cnum)
 {
+  // Return index of grade for (studentId, courseNumber) pair, or -1
   for (size_t i = 0; i < grades.size(); i++)
   {
     if (grades[i].getStudentId() == sid && grades[i].getCourseNumber() == cnum)
@@ -67,13 +79,14 @@ void Menu::loadData()
   fin.open("student.dat");
   if (fin)
   {
-    getline(fin, header);
-    string fn, ln, sid, ph;
-    while (fin >> fn >> ln >> sid >> ph)
-      students.push_back(Student(fn, ln, sid, ph));
+    getline(fin, header);                           // read and discard the header line
+    string fn, ln, sid, ph;                         // temporary variables for each student field
+    while (fin >> fn >> ln >> sid >> ph)            // keep reading 4 space-separated values per line
+      students.push_back(Student(fn, ln, sid, ph)); // create a Student object and add to vector
     fin.close();
   }
 
+  // Repeating the pricess for course and grade
   fin.open("course.dat");
   if (fin)
   {
@@ -105,6 +118,7 @@ void Menu::addOrModifyGrade()
   cout << "Enter course number: ";
   cin >> cnum;
 
+  // Validate student and course
   if (!studentExists(sid))
   {
     cout << "Student not found.\n";
@@ -120,20 +134,20 @@ void Menu::addOrModifyGrade()
   cin >> g;
   if (g == 'Q')
     return;
-  if (!isValidGrade(g))
+  if (!isValidGrade(g)) // check for valid grade
   {
     cout << "Invalid grade.\n";
-    return;
+    return; // end the function if grade entered in invalid
   }
-  int idx = findGradeIndex(sid, cnum);
+  int idx = findGradeIndex(sid, cnum); // find grade index based on student id and course number
   if (idx != -1)
   {
-    grades[idx].setGrade(g);
+    grades[idx].setGrade(g); // update grade
     cout << "Grade updated.\n";
   }
   else
   {
-    grades.push_back(Grade(sid, cnum, g));
+    grades.push_back(Grade(sid, cnum, g)); // add new grade object to vector
     cout << "Grade added.\n";
   }
 }
@@ -150,10 +164,10 @@ void Menu::removeGrade()
   if (idx == -1)
   {
     cout << "Grade not found.\n";
-    return;
+    return; // end function if grade does not exist.
   }
 
-  grades.erase(grades.begin() + idx);
+  grades.erase(grades.begin() + idx); // Remove the grade at index idx from the vector
   cout << "Grade removed.\n";
 }
 
@@ -162,11 +176,14 @@ void Menu::saveOutput()
   ofstream fout;
 
   fout.open("student.out");
+  // write formatted header
   fout << left << setw(12) << "FirstName" << setw(12) << "LastName" << setw(12) << "Id" << setw(12) << "Phone" << "\n";
+  // Loop through students vector and save to file
   for (Student &s : students)
     s.save(fout);
   fout.close();
 
+  // Save to course.out and grade.out similarly.
   fout.open("course.out");
   fout << left << setw(20) << "CourseNumber" << setw(20) << "CourseName" << "\n";
   for (Course &c : courses)
@@ -187,9 +204,9 @@ void Menu::saveOutput()
     int cIdx = findCourseIndex(g.getCourseNumber());
     if (sIdx != -1 && cIdx != -1)
     {
-      fout << setw(20) << students[sIdx].getFname() << setw(20) << students[sIdx].getLname() 
-      << setw(20) << students[sIdx].getId() << setw(20) << courses[cIdx].getName() 
-      << setw(20) << courses[cIdx].getNumber() << setw(20) << g.getGrade() << endl;
+      fout << setw(20) << students[sIdx].getFname() << setw(20) << students[sIdx].getLname()
+           << setw(20) << students[sIdx].getId() << setw(20) << courses[cIdx].getName()
+           << setw(20) << courses[cIdx].getNumber() << setw(20) << g.getGrade() << endl;
     }
   }
   fout.close();
@@ -198,14 +215,14 @@ void Menu::saveOutput()
 void Menu::listStudents()
 {
   cout << left << setw(12) << "First Name" << setw(12) << "Last Name" << setw(12) << "Id" << setw(12) << "Phone" << endl;
-  for (auto &s : students)
+  for (Student &s : students)
     s.print();
 }
 
 void Menu::listCourses()
 {
   cout << left << setw(20) << "Course Number" << setw(20) << "Course Name" << endl;
-  for (auto &c : courses)
+  for (Course &c : courses)
     c.print();
 }
 
@@ -215,6 +232,7 @@ void Menu::studentReport()
     string sid;
     cout << "Enter student id (* for all) to view report: ";
     cin >> sid;
+    // Check if student with id other than * exists.
     if (sid != "*")
     {
       int sIdx = findStudentIndex(sid);
@@ -229,8 +247,10 @@ void Menu::studentReport()
     cout << left << setw(20) << "First Name" << setw(20) << "Last Name" << setw(20) << "Student Id" << setw(20) << "Course Name" << setw(20)
          << "Course Number" << setw(20) << "Grade" << endl;
 
+    // interate through grades.
     for (Grade &g : grades)
     {
+      // ignore irrelevant grades based on input sid.
       if (sid == "*" || g.getStudentId() == sid)
       {
         int sIdx = findStudentIndex(g.getStudentId());
@@ -267,6 +287,7 @@ void Menu::courseReport()
 
   for (Grade &g : grades)
   {
+    // ignore relevant grades based in enterd cnum.
     if (cnum == "*" || g.getCourseNumber() == cnum)
     {
       int sIdx = findStudentIndex(g.getStudentId());
@@ -282,6 +303,7 @@ void Menu::courseReport()
 
 void Menu::run()
 {
+  // menu functionality
   int menuChoice;
   do
   {
@@ -296,6 +318,7 @@ void Menu::run()
          << "Enter menu choice: ";
     cin >> menuChoice;
 
+    // carry out appropriate function based on option selected.
     switch (menuChoice)
     {
     case 1:
@@ -317,11 +340,11 @@ void Menu::run()
       listCourses();
       break;
     case 7:
-      saveOutput();
+      saveOutput(); // save to output files before exiting.
       cout << "Output saved. Exiting...\n";
       break;
     default:
       cout << "Invalid menu choice.\n";
     }
-  } while (menuChoice != 7);
+  } while (menuChoice != 7); // loop repeats until user exits pressing 7.
 }

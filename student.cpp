@@ -1,3 +1,7 @@
+/**
+  Implementation file for the class Student
+  @file student.cpp 
+**/
 #include "student.h"
 #include <iostream>
 #include <fstream>
