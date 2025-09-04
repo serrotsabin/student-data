@@ -98,5 +98,4 @@ public:
   **/
   void run();
 };
-#include "menu.cpp"
 #endif
