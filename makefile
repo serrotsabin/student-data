@@ -1,15 +1,12 @@
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -g
 
-OBJS = main.o course.o student.o grade.o menu.o
+SRCS = main.cpp course.cpp student.cpp grade.cpp menu.cpp
 
 all: main
 
-main: $(OBJS)
-	$(CXX) $(CXXFLAGS) $(OBJS) -o main
-
-%.o: %.cpp
-	$(CXX) $(CXXFLAGS) -c $<
+main:
+	$(CXX) $(CXXFLAGS) $(SRCS) -o main
 
 clean:
-	rm -f *.o main main.exe a.out a.exe
+	rm -f main main.exe a.out a.exe
